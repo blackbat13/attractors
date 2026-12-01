@@ -31,7 +31,10 @@ class Attractor {
         this.centerX = this.sizeX / 2;
         this.centerY = this.sizeY / 2;
         this.speed = 2000;
-        this.getElementById('speedInput').value = this.speed;
+        const speedInput = this.getElementById('speedInput');
+        if (speedInput) {
+            speedInput.value = this.speed;
+        }
         this.stop = false;
         this.pixels = [];
         this.percent = 5 / 100;
@@ -53,13 +56,20 @@ class Attractor {
     }
 
     getElementById(id) {
-        return document.getElementById(id);
+        const element = document.getElementById(id);
+        if (!element) {
+            console.warn(`Element with id "${id}" not found`);
+        }
+        return element;
     }
 
     prepareColors() {
         this.color = 0xff0000;
         this.backgroundColor = '#000000';
-        this.getElementById('backgroundColorInput').value = this.backgroundColor;
+        const bgColorInput = this.getElementById('backgroundColorInput');
+        if (bgColorInput) {
+            bgColorInput.value = this.backgroundColor;
+        }
     }
 
     prepareScale() {
@@ -80,48 +90,64 @@ class Attractor {
         this.prepareGuidanceControls();
 
         const speedInput = this.getElementById('speedInput');
-        speedInput.addEventListener('change', () => {
-            this.speed = parseFloat(speedInput.value);
-        });
+        if (speedInput) {
+            speedInput.addEventListener('change', () => {
+                this.speed = parseFloat(speedInput.value);
+            });
+        }
 
         const colorInput = this.getElementById('colorInput');
-        colorInput.addEventListener('change', () => {
-            let tmp = colorInput.value;
-            tmp = tmp.replace('#', '');
-            tmp = parseInt(tmp, 16);
-            this.color = tmp;
-            this.animationModeTime = 0;
-        });
-
-        const backgroundColorInput = this.getElementById('backgroundColorInput');
-        backgroundColorInput.addEventListener('change', () => {
-            this.backgroundColor = backgroundColorInput.value;
-            this.scheduleRestart('Background updated. The attractor will redraw with the new background.');
-            this.applyPendingRestart();
-            this.animationModeTime = 0;
-        });
-
-        for (let i = 0; i < this.valuesNames.length; ++i) {
-            const valueName = this.valuesNames[i];
-            const input = this.getElementById(`${valueName}Input`);
-            input.addEventListener('input', () => {
-                this.values[i] = parseFloat(input.value);
-                this.getElementById(`${valueName}Value`).textContent = this.values[i];
-                document.querySelectorAll(`.${valueName}Var`).forEach(el => {
-                    el.textContent = this.values[i];
-                });
-                this.scheduleRestart('Trying new parameters. Some combinations do not produce a visible attractor.');
+        if (colorInput) {
+            colorInput.addEventListener('change', () => {
+                let tmp = colorInput.value;
+                tmp = tmp.replace('#', '');
+                tmp = parseInt(tmp, 16);
+                this.color = tmp;
                 this.animationModeTime = 0;
             });
         }
 
+        const backgroundColorInput = this.getElementById('backgroundColorInput');
+        if (backgroundColorInput) {
+            backgroundColorInput.addEventListener('change', () => {
+                this.backgroundColor = backgroundColorInput.value;
+                this.scheduleRestart('Background updated. The attractor will redraw with the new background.');
+                this.applyPendingRestart();
+                this.animationModeTime = 0;
+            });
+        }
+
+        for (let i = 0; i < this.valuesNames.length; ++i) {
+            const valueName = this.valuesNames[i];
+            const input = this.getElementById(`${valueName}Input`);
+            if (input) {
+                input.addEventListener('input', () => {
+                    this.values[i] = parseFloat(input.value);
+                    const valueLabel = this.getElementById(`${valueName}Value`);
+                    if (valueLabel) {
+                        valueLabel.textContent = this.values[i];
+                    }
+                    document.querySelectorAll(`.${valueName}Var`).forEach(el => {
+                        el.textContent = this.values[i];
+                    });
+                    this.scheduleRestart('Trying new parameters. Some combinations do not produce a visible attractor.');
+                    this.animationModeTime = 0;
+                });
+            }
+        }
+
         const opacityInput = this.getElementById('opacityInput');
-        opacityInput.addEventListener('input', () => {
-            this.opacity = parseFloat(opacityInput.value);
-            this.getElementById('opacityValue').textContent = this.opacity;
-            this.scheduleRestart('Updated intensity. The attractor will redraw from the beginning.');
-            this.animationModeTime = 0;
-        });
+        if (opacityInput) {
+            opacityInput.addEventListener('input', () => {
+                this.opacity = parseFloat(opacityInput.value);
+                const opacityValue = this.getElementById('opacityValue');
+                if (opacityValue) {
+                    opacityValue.textContent = this.opacity;
+                }
+                this.scheduleRestart('Updated intensity. The attractor will redraw from the beginning.');
+                this.animationModeTime = 0;
+            });
+        }
 
         const randomColorInput = this.getElementById('randomColorInput');
         if (randomColorInput) {
@@ -306,7 +332,10 @@ class Attractor {
 
         renderStatus.classList.remove('render-status--info', 'render-status--success', 'render-status--warning');
         renderStatus.classList.add(`render-status--${statusTone}`);
-        this.getElementById('renderStatusMessage').textContent = message;
+        const renderStatusMessage = this.getElementById('renderStatusMessage');
+        if (renderStatusMessage) {
+            renderStatusMessage.textContent = message;
+        }
     }
 
     scheduleRestart(statusMessage) {
@@ -406,16 +435,28 @@ class Attractor {
 
     setSlidersLabelsValues() {
         for (let i = 0; i < this.valuesNames.length; ++i) {
-            this.getElementById(`${this.valuesNames[i]}Value`).textContent = this.values[i];
+            const valueLabel = this.getElementById(`${this.valuesNames[i]}Value`);
+            if (valueLabel) {
+                valueLabel.textContent = this.values[i];
+            }
         }
-        this.getElementById('opacityValue').textContent = this.opacity;
+        const opacityValue = this.getElementById('opacityValue');
+        if (opacityValue) {
+            opacityValue.textContent = this.opacity;
+        }
     }
 
     setSlidersValues() {
         for (let i = 0; i < this.valuesNames.length; ++i) {
-            this.getElementById(`${this.valuesNames[i]}Input`).value = this.values[i];
+            const input = this.getElementById(`${this.valuesNames[i]}Input`);
+            if (input) {
+                input.value = this.values[i];
+            }
         }
-        this.getElementById('opacityInput').value = this.opacity;
+        const opacityInput = this.getElementById('opacityInput');
+        if (opacityInput) {
+            opacityInput.value = this.opacity;
+        }
     }
 
     clearPixelsArray() {
