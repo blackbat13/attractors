@@ -222,10 +222,15 @@ form select:focus {
 }
 
 #canvas {
-    width: calc(100% - 25vw);
-    max-width: calc(100vw - 400px);
+    width: 100%;
     height: 100vh;
     display: block;
+    margin: 0;
+    padding: 0;
+}
+
+#fractal_body {
+    overflow: hidden;
 }
 
 #box-canvas {
