@@ -61,8 +61,8 @@
 </form>
 </body>
 <script>
-    jQuery(document).ready(function () {
-        let bedheadAttractor = new BedheadAttractor('canvas');
+    document.addEventListener('DOMContentLoaded', () => {
+        const bedheadAttractor = new BedheadAttractor('canvas');
         bedheadAttractor.init();
     });
 </script>

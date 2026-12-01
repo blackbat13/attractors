@@ -69,8 +69,8 @@
 </form>
 </body>
 <script>
-    jQuery(document).ready(function () {
-        let dejongAttractor = new DejongAttractor('canvas');
+    document.addEventListener('DOMContentLoaded', () => {
+        const dejongAttractor = new DejongAttractor('canvas');
         dejongAttractor.init();
     });
 </script>

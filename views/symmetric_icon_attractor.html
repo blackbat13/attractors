@@ -68,8 +68,8 @@
 </form>
 
 <script>
-    jQuery(document).ready(function () {
-        let symmetricIconAttractor = new SymmetricIconAttractor('canvas');
+    document.addEventListener('DOMContentLoaded', () => {
+        const symmetricIconAttractor = new SymmetricIconAttractor('canvas');
         symmetricIconAttractor.init();
     });
 </script>

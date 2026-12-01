@@ -20,7 +20,7 @@ class SvenssonAttractor extends Attractor {
     }
 
     draw() {
-        requestAnimationFrame(this.draw.bind(this));
+        requestAnimationFrame(() => this.draw());
         if (this.stop) {
             return;
         }
@@ -34,19 +34,19 @@ class SvenssonAttractor extends Attractor {
             yn = this.values[2] * Math.sin(this.values[0] * this.x) + Math.cos(this.values[1] * this.y);
             this.x = xn;
             this.y = yn;
-            let cx = Math.round(this.centerX + this.x * this.scale),
-                cy = Math.round(this.centerY + this.y * this.scale);
+            const cx = Math.round(this.centerX + this.x * this.scale);
+            const cy = Math.round(this.centerY + this.y * this.scale);
             if (!this.trackPoint(this.x, this.y, cx, cy)) {
                 continue;
             }
 
-            let val = this.pixels[cx][cy];
-            let rgb = this.hex2rgb(this.color);
+            const val = this.pixels[cx][cy];
+            const rgb = this.hex2rgb(this.color);
             rgb[0] -= rgb[0] * val * this.percent > 0 ? rgb[0] * val * this.percent : 0;
             rgb[1] -= rgb[1] * val * this.percent > 0 ? rgb[1] * val * this.percent : 0;
             rgb[2] -= rgb[2] * val * this.percent > 0 ? rgb[2] * val * this.percent : 0;
 
-            this.ctx.fillStyle = 'rgba(' + rgb[0] * 255 + ',' + rgb[1] * 255 + ',' + rgb[2] * 255 + ',' + this.opacity + ')';
+            this.ctx.fillStyle = `rgba(${rgb[0] * 255},${rgb[1] * 255},${rgb[2] * 255},${this.opacity})`;
             this.ctx.fillRect(cx, cy, 1, 1);
 
             this.pixels[cx][cy] = this.pixels[cx][cy] < 20 ? this.pixels[cx][cy] + 1 : 0;
@@ -55,31 +55,32 @@ class SvenssonAttractor extends Attractor {
     }
 
     prepareExamples() {
-        let n = 0;
-        this.examples[n++] = {
-            name: n,
-            values: [-2.538, 1.362, 1.315, 0.513],
-            opacity: 0.05
-        };
-        this.examples[n++] = {
-            name: n,
-            values: [1.913, 2.796, 1.468, 1.01],
-            opacity: 0.05
-        };
-        this.examples[n++] = {
-            name: n,
-            values: [-2.337, -2.337, 0.533, 1.378],
-            opacity: 0.05
-        };
-        this.examples[n++] = {
-            name: n,
-            values: [-2.722, 2.574, 1.284, 1.043],
-            opacity: 0.05
-        };
-        this.examples[n++] = {
-            name: n,
-            values: [1.40, 1.56, 1.40, -6.56],
-            opacity: 0.15
-        };
+        this.examples = [
+            {
+                name: 1,
+                values: [-2.538, 1.362, 1.315, 0.513],
+                opacity: 0.05
+            },
+            {
+                name: 2,
+                values: [1.913, 2.796, 1.468, 1.01],
+                opacity: 0.05
+            },
+            {
+                name: 3,
+                values: [-2.337, -2.337, 0.533, 1.378],
+                opacity: 0.05
+            },
+            {
+                name: 4,
+                values: [-2.722, 2.574, 1.284, 1.043],
+                opacity: 0.05
+            },
+            {
+                name: 5,
+                values: [1.40, 1.56, 1.40, -6.56],
+                opacity: 0.15
+            }
+        ];
     }
 }

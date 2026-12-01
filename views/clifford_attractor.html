@@ -69,8 +69,8 @@
 </form>
 
 <script>
-    jQuery(document).ready(function () {
-        let cliffordAttractor = new CliffordAttractor('canvas');
+    document.addEventListener('DOMContentLoaded', () => {
+        const cliffordAttractor = new CliffordAttractor('canvas');
         cliffordAttractor.init();
     });
 </script>

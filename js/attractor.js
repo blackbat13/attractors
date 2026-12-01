@@ -4,7 +4,7 @@
 class Attractor {
 
     constructor(canvasId, valuesNames) {
-        this.$canvas = $('#' + canvasId);
+        this.canvasElement = document.getElementById(canvasId);
         this.canvasId = canvasId;
         this.valuesNames = valuesNames;
         this.printInProgress = false;
@@ -17,18 +17,21 @@ class Attractor {
         this.prepareEvents();
         this.clearPixelsArray();
         this.setStatus(this.getDefaultHelpMessage(), 'info');
-        requestAnimationFrame(this.draw.bind(this));
+        const drawLoop = () => {
+            this.draw();
+        };
+        requestAnimationFrame(drawLoop);
     }
 
     prepareVariables() {
-        this.sizeX = this.$canvas.width();
-        this.sizeX -= $('form').width();
-        this.$canvas.width(this.sizeX);
-        this.sizeY = this.$canvas.height();
+        this.sizeX = this.canvasElement.offsetWidth;
+        this.sizeX -= document.querySelector('form').offsetWidth;
+        this.canvasElement.width = this.sizeX;
+        this.sizeY = this.canvasElement.offsetHeight;
         this.centerX = this.sizeX / 2;
         this.centerY = this.sizeY / 2;
         this.speed = 2000;
-        $('#speedInput').val(this.speed);
+        this.getElementById('speedInput').value = this.speed;
         this.stop = false;
         this.pixels = [];
         this.percent = 5 / 100;
@@ -49,10 +52,14 @@ class Attractor {
         this.prepareNeonColors();
     }
 
+    getElementById(id) {
+        return document.getElementById(id);
+    }
+
     prepareColors() {
         this.color = 0xff0000;
         this.backgroundColor = '#000000';
-        $('#backgroundColorInput').val(this.backgroundColor);
+        this.getElementById('backgroundColorInput').value = this.backgroundColor;
     }
 
     prepareScale() {
@@ -71,125 +78,145 @@ class Attractor {
 
     prepareEvents() {
         this.prepareGuidanceControls();
-        // this.preparePrintControls();
 
-        $('#speedInput').change($.proxy(function () {
-            this.speed = $('#speedInput').val();
-        }, this));
+        const speedInput = this.getElementById('speedInput');
+        speedInput.addEventListener('change', () => {
+            this.speed = parseFloat(speedInput.value);
+        });
 
-        $('#colorInput').change($.proxy(function () {
-            let tmp = $('#colorInput').val();
+        const colorInput = this.getElementById('colorInput');
+        colorInput.addEventListener('change', () => {
+            let tmp = colorInput.value;
             tmp = tmp.replace('#', '');
             tmp = parseInt(tmp, 16);
             this.color = tmp;
             this.animationModeTime = 0;
-        }, this));
+        });
 
-        $('#backgroundColorInput').change($.proxy(function () {
-            this.backgroundColor = $('#backgroundColorInput').val();
+        const backgroundColorInput = this.getElementById('backgroundColorInput');
+        backgroundColorInput.addEventListener('change', () => {
+            this.backgroundColor = backgroundColorInput.value;
             this.scheduleRestart('Background updated. The attractor will redraw with the new background.');
             this.applyPendingRestart();
             this.animationModeTime = 0;
-        }, this));
+        });
 
         for (let i = 0; i < this.valuesNames.length; ++i) {
-            let valueName = this.valuesNames[i];
-            $('#' + valueName + 'Input').bind('input', $.proxy(function () {
-                this.values[i] = parseFloat($('#' + valueName + 'Input').val());
-                $('#' + valueName + 'Value').html(this.values[i]);
-                $('.' + valueName + 'Var').html(this.values[i]);
+            const valueName = this.valuesNames[i];
+            const input = this.getElementById(`${valueName}Input`);
+            input.addEventListener('input', () => {
+                this.values[i] = parseFloat(input.value);
+                this.getElementById(`${valueName}Value`).textContent = this.values[i];
+                document.querySelectorAll(`.${valueName}Var`).forEach(el => {
+                    el.textContent = this.values[i];
+                });
                 this.scheduleRestart('Trying new parameters. Some combinations do not produce a visible attractor.');
                 this.animationModeTime = 0;
-            }, this));
+            });
         }
 
-        $('#opacityInput').bind('input', $.proxy(function () {
-            this.opacity = parseFloat($('#opacityInput').val());
-            $('#opacityValue').html(this.opacity);
+        const opacityInput = this.getElementById('opacityInput');
+        opacityInput.addEventListener('input', () => {
+            this.opacity = parseFloat(opacityInput.value);
+            this.getElementById('opacityValue').textContent = this.opacity;
             this.scheduleRestart('Updated intensity. The attractor will redraw from the beginning.');
             this.animationModeTime = 0;
-        }, this));
+        });
 
-        $('#randomColorInput').change($.proxy(function () {
-            this.randomColor = !this.randomColor;
-        }, this));
+        const randomColorInput = this.getElementById('randomColorInput');
+        if (randomColorInput) {
+            randomColorInput.addEventListener('change', () => {
+                this.randomColor = !this.randomColor;
+            });
+        }
 
-        $('#clearButton').click($.proxy(function () {
+        const clearButton = this.getElementById('clearButton');
+        clearButton.addEventListener('click', (e) => {
+            e.preventDefault();
             this.scheduleRestart('Canvas cleared. Choose an example or move one slider at a time to explore.');
             this.applyPendingRestart();
             this.animationModeTime = 0;
             return false;
-        }, this));
+        });
 
-        $('#stopButton').click($.proxy(function () {
+        const stopButton = this.getElementById('stopButton');
+        stopButton.addEventListener('click', (e) => {
+            e.preventDefault();
             this.stop = !this.stop;
-
-            if (this.stop) {
-                $('#stopButton').html('Start');
-            } else {
-                $('#stopButton').html('Stop');
-            }
-
+            stopButton.textContent = this.stop ? 'Start' : 'Stop';
             return false;
-        }, this));
+        });
 
-        $('#examples').change($.proxy(function () {
-            let selectedIndex = parseInt($('select[name=examples]').val(), 10);
+        const examplesSelect = document.querySelector('select[name=examples]');
+        examplesSelect.addEventListener('change', () => {
+            const selectedIndex = parseInt(examplesSelect.value, 10);
             if (Number.isNaN(selectedIndex)) {
                 return;
             }
-
             this.loadExample(selectedIndex, 'Loaded an example. Move one slider at a time from here.');
             this.animationModeTime = 0;
-        }, this));
+        });
 
-        $('#randomExampleButton').click($.proxy(function () {
-            this.loadRandomExample('Loaded a random example. Move one slider at a time from here.');
-            return false;
-        }, this));
-
-        $('#printButton').click($.proxy(async function () {
-            if (this.printInProgress) {
+        const randomExampleButton = this.getElementById('randomExampleButton');
+        if (randomExampleButton) {
+            randomExampleButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.loadRandomExample('Loaded a random example. Move one slider at a time from here.');
                 return false;
-            }
+            });
+        }
 
-            if (!window.desktopPrinter || !window.desktopPrinter.printCanvas) {
-                alert('Printing is available only in the desktop app.');
+        const printButton = this.getElementById('printButton');
+        if (printButton) {
+            printButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.handlePrintClick();
                 return false;
-            }
+            });
+        }
 
-            this.printInProgress = true;
-            let startTime = Date.now();
-            let $printButton = $('#printButton');
-            $printButton.prop('disabled', true);
-            $printButton.text('Please wait...');
-
-            try {
-                let dataUrl = this.canvas.toDataURL('image/png');
-                let result = await window.desktopPrinter.printCanvas(dataUrl);
-                if (!result.ok) {
-                    alert(result.message || 'Printing failed.');
-                } else {
-                    alert('Image saved and sent to printer tool:\n' + result.filePath);
-                }
-            } catch (error) {
-                alert('Printing failed: ' + error.message);
-            } finally {
-                let elapsedMs = Date.now() - startTime;
-                let waitMs = Math.max(0, this.minPrintButtonLockMs - elapsedMs);
-                setTimeout($.proxy(function () {
-                    this.printInProgress = false;
-                    $printButton.prop('disabled', false);
-                    $printButton.text('Print');
-                }, this), waitMs);
-            }
-
-            return false;
-        }, this));
-
-        $("body").on("mousemove", $.proxy(function () {
+        document.body.addEventListener('mousemove', () => {
             this.animationModeTime = 0;
-        }, this));
+        });
+    }
+
+    async handlePrintClick() {
+        if (this.printInProgress) {
+            return false;
+        }
+
+        if (!window.desktopPrinter || !window.desktopPrinter.printCanvas) {
+            alert('Printing is available only in the desktop app.');
+            return false;
+        }
+
+        this.printInProgress = true;
+        const startTime = Date.now();
+        const printButton = this.getElementById('printButton');
+        printButton.disabled = true;
+        printButton.textContent = 'Please wait...';
+
+        try {
+            const dataUrl = this.canvas.toDataURL('image/png');
+            const result = await window.desktopPrinter.printCanvas(dataUrl);
+            if (!result.ok) {
+                alert(result.message || 'Printing failed.');
+            } else {
+                alert(`Image saved and sent to printer tool:\n${result.filePath}`);
+            }
+        } catch (error) {
+            alert(`Printing failed: ${error.message}`);
+        } finally {
+            const elapsedMs = Date.now() - startTime;
+            const waitMs = Math.max(0, this.minPrintButtonLockMs - elapsedMs);
+            setTimeout(() => {
+                this.printInProgress = false;
+                printButton.disabled = false;
+                printButton.textContent = 'Print';
+            }, waitMs);
+        }
+
+        return false;
     }
 
     prepareRenderHealth() {
@@ -207,29 +234,34 @@ class Attractor {
     }
 
     prepareGuidanceControls() {
-        if ($('#renderStatus').length) {
+        const renderStatus = this.getElementById('renderStatus');
+        if (renderStatus) {
             return;
         }
 
-        let guidanceControls = '' +
-            '<div class="render-status render-status--info" id="renderStatus">' +
-            '    <strong class="render-status__title">Exploration help</strong>' +
-            '    <p class="render-status__message" id="renderStatusMessage"></p>' +
-            '    <div class="render-status__actions">' +
-            '        <button class="btn btn-outline-primary" id="randomExampleButton" type="button">Load Random Example</button>' +
-            '    </div>' +
-            '</div>';
+        const guidanceControls = document.createElement('div');
+        guidanceControls.className = 'render-status render-status--info';
+        guidanceControls.id = 'renderStatus';
+        guidanceControls.innerHTML = `
+            <strong class="render-status__title">Exploration help</strong>
+            <p class="render-status__message" id="renderStatusMessage"></p>
+            <div class="render-status__actions">
+                <button class="btn btn-outline-primary" id="randomExampleButton" type="button">Load Random Example</button>
+            </div>
+        `;
 
-        $('#examples').closest('div').after(guidanceControls);
+        const examplesDiv = document.querySelector('select[name=examples]').closest('div');
+        examplesDiv.after(guidanceControls);
     }
 
     preparePrintControls() {
-        if (!$('#printButton').length) {
-            let printControls = '' +
-                '<div>' +
-                '    <button class="btn btn-lg btn-success" id="printButton">Print</button>' +
-                '</div>';
-            $('form').append(printControls);
+        if (!document.getElementById('printButton')) {
+            const printControls = document.createElement('div');
+            printControls.innerHTML = '<button class="btn btn-lg btn-success" id="printButton">Print</button>';
+            const form = document.querySelector('form');
+            if (form) {
+                form.appendChild(printControls);
+            }
         }
     }
 
@@ -253,7 +285,10 @@ class Attractor {
         }
 
         let selectedIndex = Math.floor(Math.random() * this.examples.length);
-        $('#examples').val(selectedIndex);
+        const examplesSelect = document.querySelector('select[name=examples]');
+        if (examplesSelect) {
+            examplesSelect.value = selectedIndex;
+        }
         this.loadExample(selectedIndex, statusMessage || 'Loaded a random example.');
     }
 
@@ -262,16 +297,16 @@ class Attractor {
     }
 
     setStatus(message, tone) {
-        let statusTone = tone || 'info';
+        const statusTone = tone || 'info';
         this.currentStatusTone = statusTone;
-        if (!$('#renderStatus').length) {
+        const renderStatus = this.getElementById('renderStatus');
+        if (!renderStatus) {
             return;
         }
 
-        $('#renderStatus')
-            .removeClass('render-status--info render-status--success render-status--warning')
-            .addClass('render-status--' + statusTone);
-        $('#renderStatusMessage').text(message);
+        renderStatus.classList.remove('render-status--info', 'render-status--success', 'render-status--warning');
+        renderStatus.classList.add(`render-status--${statusTone}`);
+        this.getElementById('renderStatusMessage').textContent = message;
     }
 
     scheduleRestart(statusMessage) {
@@ -363,22 +398,24 @@ class Attractor {
 
     setFormulaVariables() {
         for (let i = 0; i < this.valuesNames.length; ++i) {
-            $('.' + this.valuesNames[i] + 'Var').html(this.values[i]);
+            document.querySelectorAll(`.${this.valuesNames[i]}Var`).forEach(el => {
+                el.textContent = this.values[i];
+            });
         }
     }
 
     setSlidersLabelsValues() {
         for (let i = 0; i < this.valuesNames.length; ++i) {
-            $('#' + this.valuesNames[i] + 'Value').html(this.values[i]);
+            this.getElementById(`${this.valuesNames[i]}Value`).textContent = this.values[i];
         }
-        $('#opacityValue').html(this.opacity);
+        this.getElementById('opacityValue').textContent = this.opacity;
     }
 
     setSlidersValues() {
         for (let i = 0; i < this.valuesNames.length; ++i) {
-            $('#' + this.valuesNames[i] + 'Input').val(this.values[i]);
+            this.getElementById(`${this.valuesNames[i]}Input`).value = this.values[i];
         }
-        $('#opacityInput').val(this.opacity);
+        this.getElementById('opacityInput').value = this.opacity;
     }
 
     clearPixelsArray() {
@@ -423,13 +460,16 @@ class Attractor {
 
         this.animationModeTime = 0;
         this.color = this.neonColors[Math.round(Math.random() * this.neonColors.length)];
-        $('#colorInput').val(this.hex2str(this.color));
+        const colorInput = document.getElementById('colorInput');
+        if (colorInput) {
+            colorInput.value = this.hex2str(this.color);
+        }
         this.loadRandomExample();
         this.applyPendingRestart();
     }
 
     draw() {
-        requestAnimationFrame(this.draw);
+        requestAnimationFrame(() => this.draw());
     }
 
     fillPixel(x, y, r, g, b, a) {
@@ -472,27 +512,31 @@ class Attractor {
 
     getExampleLabel(example, index) {
         if (!example) {
-            return 'Example ' + (index + 1);
+            return `Example ${index + 1}`;
         }
 
-        let hasNumericName = typeof example.name === 'number' || /^\d+$/.test(String(example.name || ''));
+        const hasNumericName = typeof example.name === 'number' || /^\d+$/.test(String(example.name || ''));
         if (!hasNumericName && example.name) {
             return example.name;
         }
 
         if (!Array.isArray(example.values) || !example.values.length) {
-            return 'Example ' + (index + 1);
+            return `Example ${index + 1}`;
         }
 
-        return this.valuesNames.map(function (valueName, valueIndex) {
-            let value = example.values[valueIndex];
-            return valueName.toUpperCase() + '=' + value;
+        return this.valuesNames.map((valueName, valueIndex) => {
+            const value = example.values[valueIndex];
+            return `${valueName.toUpperCase()}=${value}`;
         }).join(', ');
     }
 
     populateExamples() {
+        const select = document.querySelector('select[name=examples]');
         for (let i = 0; i < this.examples.length; ++i) {
-            $('#examples').append('<option value="' + i + '">' + this.getExampleLabel(this.examples[i], i) + '</option>');
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = this.getExampleLabel(this.examples[i], i);
+            select.appendChild(option);
         }
     }
 }

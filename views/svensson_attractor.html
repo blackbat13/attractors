@@ -69,8 +69,8 @@
 </form>
 </body>
 <script>
-    jQuery(document).ready(function () {
-        let svenssonAttractor = new SvenssonAttractor('canvas');
+    document.addEventListener('DOMContentLoaded', () => {
+        const svenssonAttractor = new SvenssonAttractor('canvas');
         svenssonAttractor.init();
     });
 </script>

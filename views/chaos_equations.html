@@ -73,9 +73,9 @@
 </form>
 
 <script>
-    jQuery(document).ready(function () {
-        let cliffordAttractor = new ChaosEquations('canvas');
-        cliffordAttractor.init();
+    document.addEventListener('DOMContentLoaded', () => {
+        const chaosEquations = new ChaosEquations('canvas');
+        chaosEquations.init();
     });
 </script>
 </body>

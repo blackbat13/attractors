@@ -45,7 +45,7 @@
 </form>
 </body>
 <script>
-    jQuery(document).ready(function () {
+    document.addEventListener('DOMContentLoaded', () => {
         let sizeX;
         let sizeY;
         let x;
@@ -70,6 +70,8 @@
         let printInProgress = false;
         let minPrintButtonLockMs = 3000;
 
+        const getElementById = (id) => document.getElementById(id);
+
         init();
 
         function init() {
@@ -81,15 +83,15 @@
         }
 
         function prepareVariables() {
-            sizeX = $("#canvas").width();
-            sizeX -= $("form").width();
-            $("#canvas").width(sizeX);
-            sizeY = $("#canvas").height();
+            sizeX = canvas.offsetWidth;
+            sizeX -= document.querySelector('form').offsetWidth;
+            canvas.width = sizeX;
+            sizeY = canvas.offsetHeight;
             x = 0;
             y = 0;
             speed = 10;
             color = 0xffffff;
-            backgroundColor = "#000000";
+            backgroundColor = '#000000';
             stop = false;
             pixels = [];
             percent = 5 / 100;
@@ -98,7 +100,7 @@
             dfsStack = [];
             dfsStack.push({x: sizeX/2, y: sizeY/2, fromX: sizeX/2, fromY: sizeY/2, distance: 0});
             moves = [{x: -1, y: 0}, {x: 1, y: 0}, {x: 0, y: -1}, {x: 0, y: 1}];
-            colorsArray = [0xff0000, 0x00ff00, 0x0000ff, 0xb00b00,  0xde1e7e, 0xe1e100, 0xBADA55, 0xF0FEAF, 0xac1d1c, 0xfacade, 0xc2e9fb, 0x96e6a1, 0xf68084, 0xfee140, 0x3cba92];
+            colorsArray = [0xff0000, 0x00ff00, 0x0000ff, 0xb00b00, 0xde1e7e, 0xe1e100, 0xBADA55, 0xF0FEAF, 0xac1d1c, 0xfacade, 0xc2e9fb, 0x96e6a1, 0xf68084, 0xfee140, 0x3cba92];
             colorIndex = -1;
             moveLength = 15;
             prepareVisited();
@@ -123,51 +125,45 @@
         }
 
         function setSlidersValues() {
-            $("#opacityInput").val(opacity);
+            getElementById('opacityInput').value = opacity;
         }
 
         function setSlidersLabelsValues() {
-            $("#opacityValue").html(opacity);
+            getElementById('opacityValue').textContent = opacity;
         }
 
         function prepareEvents() {
-            $("#speedInput").change(function () {
-                speed = parseInt($("#speedInput").val());
+            getElementById('speedInput').addEventListener('change', () => {
+                speed = parseInt(getElementById('speedInput').value);
             });
 
-            $("#lengthInput").change(function () {
-                moveLength = parseInt($("#lengthInput").val());
+            getElementById('lengthInput').addEventListener('change', () => {
+                moveLength = parseInt(getElementById('lengthInput').value);
             });
 
-            $("#colorInput").change(function () {
-                let tmp = $("#colorInput").val();
-                tmp = tmp.replace("#", "");
+            getElementById('colorInput').addEventListener('change', () => {
+                let tmp = getElementById('colorInput').value;
+                tmp = tmp.replace('#', '');
                 tmp = parseInt(tmp, 16);
                 color = tmp;
             });
 
-            $("#backgroundColorInput").change(function () {
-                backgroundColor = $("#backgroundColorInput").val();
-                ctx.fillStyle = backgroundColor;
-                ctx.fillRect(0, 0, sizeX, sizeY);
-            });
-
-            $("#changeColorInput").change(function() {
+            getElementById('changeColorInput').addEventListener('change', () => {
                 changeColor = !changeColor;
-                if(!changeColor) {
-                    let tmp = $("#colorInput").val();
-                    tmp = tmp.replace("#", "");
+                if (!changeColor) {
+                    let tmp = getElementById('colorInput').value;
+                    tmp = tmp.replace('#', '');
                     tmp = parseInt(tmp, 16);
                     color = tmp;
                 }
             });
 
-            $("#opacityInput").bind('input', function () {
-                opacity = parseFloat($("#opacityInput").val());
-                $("#opacityValue").html(opacity);
+            getElementById('opacityInput').addEventListener('input', () => {
+                opacity = parseFloat(getElementById('opacityInput').value);
+                getElementById('opacityValue').textContent = opacity;
             });
 
-            $("#clearButton").click(function () {
+            getElementById('clearButton').addEventListener('click', () => {
                 stop = true;
                 ctx.fillStyle = backgroundColor;
                 ctx.fillRect(0, 0, sizeX, sizeY);
@@ -178,55 +174,46 @@
                 return false;
             });
 
-            $("#stopButton").click(function () {
-                stop = !stop;
-
-                if (stop) {
-                    $("#stopButton").html("Start");
-                } else {
-                    $("#stopButton").html("Stop");
-                }
-                return false;
-            });
-
-            $("#printButton").click(async function () {
-                if (printInProgress) {
-                    return false;
-                }
-
-                if (!window.desktopPrinter || !window.desktopPrinter.printCanvas) {
-                    alert('Printing is available only in the desktop app.');
-                    return false;
-                }
-
-                printInProgress = true;
-                let startTime = Date.now();
-                let $printButton = $('#printButton');
-                $printButton.prop('disabled', true);
-                $printButton.text('Please wait...');
-
-                try {
-                    let dataUrl = canvas.toDataURL('image/png');
-                    let result = await window.desktopPrinter.printCanvas(dataUrl);
-                    if (!result.ok) {
-                        alert(result.message || 'Printing failed.');
-                    } else {
-                        alert('Image saved and sent to printer tool:\n' + result.filePath);
+            const printButton = getElementById('printButton');
+            if (printButton) {
+                printButton.addEventListener('click', async () => {
+                    if (printInProgress) {
+                        return false;
                     }
-                } catch (error) {
-                    alert('Printing failed: ' + error.message);
-                } finally {
-                    let elapsedMs = Date.now() - startTime;
-                    let waitMs = Math.max(0, minPrintButtonLockMs - elapsedMs);
-                    setTimeout(function () {
-                        printInProgress = false;
-                        $printButton.prop('disabled', false);
-                        $printButton.text('Print');
-                    }, waitMs);
-                }
 
-                return false;
-            });
+                    if (!window.desktopPrinter || !window.desktopPrinter.printCanvas) {
+                        alert('Printing is available only in the desktop app.');
+                        return false;
+                    }
+
+                    printInProgress = true;
+                    const startTime = Date.now();
+                    printButton.disabled = true;
+                    printButton.textContent = 'Please wait...';
+
+                    try {
+                        const dataUrl = canvas.toDataURL('image/png');
+                        const result = await window.desktopPrinter.printCanvas(dataUrl);
+                        if (!result.ok) {
+                            alert(result.message || 'Printing failed.');
+                        } else {
+                            alert(`Image saved and sent to printer tool:\n${result.filePath}`);
+                        }
+                    } catch (error) {
+                        alert(`Printing failed: ${error.message}`);
+                    } finally {
+                        const elapsedMs = Date.now() - startTime;
+                        const waitMs = Math.max(0, minPrintButtonLockMs - elapsedMs);
+                        setTimeout(() => {
+                            printInProgress = false;
+                            printButton.disabled = false;
+                            printButton.textContent = 'Print';
+                        }, waitMs);
+                    }
+
+                    return false;
+                });
+            }
         }
 
         function clearPixelsArray() {
@@ -239,10 +226,10 @@
         }
 
         function prepareCanvas() {
-            canvas = document.getElementById("canvas");
+            canvas = getElementById('canvas');
             canvas.width = sizeX;
             canvas.height = sizeY;
-            ctx = canvas.getContext("2d");
+            ctx = canvas.getContext('2d');
             ctx.fillStyle = backgroundColor;
             ctx.fillRect(0, 0, sizeX, sizeY);
         }
@@ -254,40 +241,40 @@
             }
 
             colorChangeCount++;
-            if(colorChangeCount > 30 * 100/moveLength && changeColor) {
+            if (colorChangeCount > 30 * 100 / moveLength && changeColor) {
                 colorChangeCount = 0;
                 color = getNextColor();
             }
 
             let xn, yn;
-            let rgb = hex2rgb(color);
+            const rgb = hex2rgb(color);
             ctx.fillStyle = color;
-            ctx.strokeStyle = "rgba(" + rgb[0] * 255 + "," + rgb[1] * 255 + "," + rgb[2] * 255 + "," + opacity + ")";
+            ctx.strokeStyle = `rgba(${rgb[0] * 255},${rgb[1] * 255},${rgb[2] * 255},${opacity})`;
             ctx.lineWidth = moveLength / 2;
             ctx.beginPath();
 
             for (let i = 0; i < speed && dfsStack.length > 0 && !stop; ++i) {
                 colorChangeCount++;
                 let rnd;
-                let currentPoint = dfsStack.pop();
-                if(visited[Math.round(currentPoint.x)][Math.round(currentPoint.y)] === true) {
+                const currentPoint = dfsStack.pop();
+                if (visited[Math.round(currentPoint.x)][Math.round(currentPoint.y)] === true) {
                     continue;
                 }
                 visited[Math.round(currentPoint.x)][Math.round(currentPoint.y)] = true;
 
                 let distance = currentPoint.distance;
-                distance = Math.round(distance/(sizeX/moveLength));
-                distance = distance%256 + 1;
+                distance = Math.round(distance / (sizeX / moveLength));
+                distance = distance % 256 + 1;
 
                 ctx.moveTo(currentPoint.fromX, currentPoint.fromY);
-                let xGreater = currentPoint.x > currentPoint.fromX ? 1 : -1;
-                let yGreater = currentPoint.y > currentPoint.fromY ? 1 : -1;
-                let xEqual = currentPoint.x === currentPoint.fromX ? 0 : 1;
-                let yEqual = currentPoint.y === currentPoint.fromY ? 0 : 1;
+                const xGreater = currentPoint.x > currentPoint.fromX ? 1 : -1;
+                const yGreater = currentPoint.y > currentPoint.fromY ? 1 : -1;
+                const xEqual = currentPoint.x === currentPoint.fromX ? 0 : 1;
+                const yEqual = currentPoint.y === currentPoint.fromY ? 0 : 1;
                 ctx.lineTo(currentPoint.x + xEqual * xGreater * (moveLength/4), currentPoint.y + yEqual * yGreater * (moveLength/4));
                 ctx.stroke();
 
-                let possibleLine = [];
+                const possibleLine = [];
                 for (let j = 0; j < moves.length; ++j) {
                     xn = Math.round(currentPoint.x + moves[j].x * moveLength);
                     yn = Math.round(currentPoint.y + moves[j].y * moveLength);
@@ -309,7 +296,7 @@
         }
 
         function hex2rgb(hex) {
-            let rgb = [];
+            const rgb = [];
             rgb[0] = (hex >> 16 & 255) / 255;
             rgb[1] = (hex >> 8 & 255) / 255;
             rgb[2] = (255 & hex) / 255;

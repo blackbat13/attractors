@@ -15,7 +15,7 @@ class BedheadAttractor extends Attractor {
     }
 
     draw() {
-        requestAnimationFrame(this.draw.bind(this));
+        requestAnimationFrame(() => this.draw());
         if (this.stop) {
             return;
         }
@@ -29,19 +29,19 @@ class BedheadAttractor extends Attractor {
             yn = this.x + Math.sin(this.y) / this.values[1];
             this.x = xn;
             this.y = yn;
-            let cx = Math.round(this.centerX + this.x * this.scale),
-                cy = Math.round(this.centerY + this.y * this.scale);
+            const cx = Math.round(this.centerX + this.x * this.scale);
+            const cy = Math.round(this.centerY + this.y * this.scale);
             if (!this.trackPoint(this.x, this.y, cx, cy)) {
                 continue;
             }
 
-            let val = this.pixels[cx][cy];
-            let rgb = this.hex2rgb(this.color);
+            const val = this.pixels[cx][cy];
+            const rgb = this.hex2rgb(this.color);
             rgb[0] -= rgb[0] * val * this.percent > 0 ? rgb[0] * val * this.percent : 0;
             rgb[1] -= rgb[1] * val * this.percent > 0 ? rgb[1] * val * this.percent : 0;
             rgb[2] -= rgb[2] * val * this.percent > 0 ? rgb[2] * val * this.percent : 0;
 
-            this.ctx.fillStyle = 'rgba(' + rgb[0] * 255 + ',' + rgb[1] * 255 + ',' + rgb[2] * 255 + ',' + this.opacity + ')';
+            this.ctx.fillStyle = `rgba(${rgb[0] * 255},${rgb[1] * 255},${rgb[2] * 255},${this.opacity})`;
             this.ctx.fillRect(cx, cy, 1, 1);
 
             this.pixels[cx][cy] = this.pixels[cx][cy] < 20 ? this.pixels[cx][cy] + 1 : 0;
@@ -50,31 +50,32 @@ class BedheadAttractor extends Attractor {
     }
 
     prepareExamples() {
-        let n = 0;
-        this.examples[n++] = {
-            name: n,
-            values: [0.65343, 0.7345345],
-            opacity: 0.05
-        };
-        this.examples[n++] = {
-            name: n,
-            values: [-0.81, -0.92],
-            opacity: 0.05
-        };
-        this.examples[n++] = {
-            name: n,
-            values: [-0.64, 0.76],
-            opacity: 0.05
-        };
-        this.examples[n++] = {
-            name: n,
-            values: [0.06, 0.98],
-            opacity: 0.05
-        };
-        this.examples[n++] = {
-            name: n,
-            values: [-0.67, 0.83],
-            opacity: 0.05
-        };
+        this.examples = [
+            {
+                name: 1,
+                values: [0.65343, 0.7345345],
+                opacity: 0.05
+            },
+            {
+                name: 2,
+                values: [-0.81, -0.92],
+                opacity: 0.05
+            },
+            {
+                name: 3,
+                values: [-0.64, 0.76],
+                opacity: 0.05
+            },
+            {
+                name: 4,
+                values: [0.06, 0.98],
+                opacity: 0.05
+            },
+            {
+                name: 5,
+                values: [-0.67, 0.83],
+                opacity: 0.05
+            }
+        ];
     }
 }

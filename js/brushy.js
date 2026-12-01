@@ -387,7 +387,8 @@ class Brushy {
 
     start(fun) {
         this.animateFun = fun;
-        requestAnimationFrame(this._draw.bind(this));
+        const drawLoop = () => this._draw();
+        requestAnimationFrame(drawLoop);
     }
 
     _clear() {
@@ -396,7 +397,7 @@ class Brushy {
     }
 
     _draw() {
-        requestAnimationFrame(this._draw.bind(this));
+        requestAnimationFrame(() => this._draw());
         this.animateFun();
         this._clear();
 
