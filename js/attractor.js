@@ -24,11 +24,12 @@ class Attractor {
     }
 
     prepareVariables() {
+        const formWidth = document.querySelector('form').offsetWidth;
         this.sizeX = this.canvasElement.offsetWidth;
-        this.sizeX -= document.querySelector('form').offsetWidth;
         this.canvasElement.width = this.sizeX;
+        this.drawableWidth = this.sizeX - formWidth;
         this.sizeY = this.canvasElement.offsetHeight;
-        this.centerX = this.sizeX / 2;
+        this.centerX = this.drawableWidth / 2;
         this.centerY = this.sizeY / 2;
         this.speed = 2000;
         const speedInput = this.getElementById('speedInput');
@@ -379,7 +380,7 @@ class Attractor {
             return false;
         }
 
-        if (cx < 0 || cy < 0 || cx > this.sizeX || cy > this.sizeY) {
+        if (cx < 0 || cy < 0 || cx > this.drawableWidth || cy > this.sizeY) {
             this.renderHealth.offscreenPointsThisFrame += 1;
             return false;
         }
