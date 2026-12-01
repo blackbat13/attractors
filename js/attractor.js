@@ -51,7 +51,7 @@ class Attractor {
 
     prepareColors() {
         this.color = 0xff0000;
-        this.backgroundColor = '#ffffff';
+        this.backgroundColor = '#000000';
         $('#backgroundColorInput').val(this.backgroundColor);
     }
 
